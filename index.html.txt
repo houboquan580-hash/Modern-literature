@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文學與哲學理論｜綜合測驗與錯題本系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Serif TC (襯線體) 與 Noto Sans TC (無襯線體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        paper: '#FAF8F5',
+                        card: '#FFFFFF',
+                        indigoInk: '#1E293B',
+                        academicBlue: '#2B4C7E',
+                        amberGold: '#D97706',
+                        warmBorder: '#E5E0D8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            background-image: radial-gradient(#E5E0D8 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-indigoInk">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-warmBorder sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-lg bg-academicBlue text-white flex items-center justify-center shadow-sm group-hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg sm:text-xl text-indigoInk tracking-tight">文學與哲學理論測驗</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">61位思想家、作家與核心概念精選題庫</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openMistakeManager()" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+                    <svg class="w-4 h-4 text-amberGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                    </svg>
+                    <span>錯題本</span>
+                    <span id="nav-mistake-count" class="ml-0.5 px-2 py-0.5 text-xs font-bold rounded-full bg-amberGold text-white">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息 Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ================= 1. 首頁設定區 ================= -->
+        <section id="view-home" class="fade-in space-y-6">
+            <!-- 歡迎橫幅 -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-warmBorder shadow-sm relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-amber-50 rounded-full -mr-16 -mt-16 opacity-60 pointer-events-none"></div>
+                <div class="relative z-10">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-academicBlue border border-blue-100 mb-3">
+                        動態四選一隨機出題引擎
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-indigoInk mb-2">
+                        理論經典與作家思想測驗
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        完整收錄 61 位重要文學家、哲學家與理論學者的代表著作與核心主張。每次測驗皆動態重組題幹與選項，答錯自動收錄至專屬錯題本。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 測驗設定卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 左側：出題設定 (佔2欄) -->
+                <div class="md:col-span-2 bg-white rounded-2xl p-6 border border-warmBorder shadow-sm space-y-6">
+                    <div>
+                        <h3 class="font-serif font-bold text-lg text-indigoInk flex items-center gap-2 mb-4">
+                            <span class="w-1.5 h-5 bg-academicBlue rounded-full"></span>
+                            一、選擇練習題型（可複選）
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- 題型 1 -->
+                            <label class="cursor-pointer relative flex flex-col p-4 rounded-xl border-2 border-academicBlue bg-blue-50/40 transition-all hover:bg-blue-50/70" id="label-type-bookToAuthor">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-academicBlue">題型 A</span>
+                                    <input type="checkbox" id="chk-bookToAuthor" value="bookToAuthor" checked onchange="updateTypeCardStyle('bookToAuthor')" class="w-4 h-4 text-academicBlue rounded focus:ring-academicBlue">
+                                </div>
+                                <span class="font-bold text-indigoInk text-sm mb-1">看書選作者</span>
+                                <span class="text-xs text-slate-500">給定著作名稱，選出正確的作家或學者</span>
+                            </label>
+
+                            <!-- 題型 2 -->
+                            <label class="cursor-pointer relative flex flex-col p-4 rounded-xl border-2 border-academicBlue bg-blue-50/40 transition-all hover:bg-blue-50/70" id="label-type-authorToBook">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">題型 B</span>
+                                    <input type="checkbox" id="chk-authorToBook" value="authorToBook" checked onchange="updateTypeCardStyle('authorToBook')" class="w-4 h-4 text-academicBlue rounded focus:ring-academicBlue">
+                                </div>
+                                <span class="font-bold text-indigoInk text-sm mb-1">看人選著作</span>
+                                <span class="text-xs text-slate-500">給定人名，選出該位作者的代表著作</span>
+                            </label>
+
+                            <!-- 題型 3 -->
+                            <label class="cursor-pointer relative flex flex-col p-4 rounded-xl border-2 border-academicBlue bg-blue-50/40 transition-all hover:bg-blue-50/70" id="label-type-conceptToAuthor">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">題型 C</span>
+                                    <input type="checkbox" id="chk-conceptToAuthor" value="conceptToAuthor" checked onchange="updateTypeCardStyle('conceptToAuthor')" class="w-4 h-4 text-academicBlue rounded focus:ring-academicBlue">
+                                </div>
+                                <span class="font-bold text-indigoInk text-sm mb-1">看概念選提出者</span>
+                                <span class="text-xs text-slate-500">給定理論概念或主張，選出提出該想法的學者</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-warmBorder pt-5">
+                        <h3 class="font-serif font-bold text-lg text-indigoInk flex items-center gap-2 mb-4">
+                            <span class="w-1.5 h-5 bg-academicBlue rounded-full"></span>
+                            二、選擇本次測驗題數
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="question-count-group">
+                            <button type="button" onclick="selectQuestionCount(10)" data-count="10" class="count-btn py-3 px-4 rounded-xl border-2 border-academicBlue bg-academicBlue text-white font-bold text-sm shadow-sm transition-all">
+                                10 題（快速）
+                            </button>
+                            <button type="button" onclick="selectQuestionCount(20)" data-count="20" class="count-btn py-3 px-4 rounded-xl border border-warmBorder bg-paper text-slate-700 hover:border-slate-300 font-semibold text-sm transition-all">
+                                20 題（標準）
+                            </button>
+                            <button type="button" onclick="selectQuestionCount(30)" data-count="30" class="count-btn py-3 px-4 rounded-xl border border-warmBorder bg-paper text-slate-700 hover:border-slate-300 font-semibold text-sm transition-all">
+                                30 題（進階）
+                            </button>
+                            <button type="button" onclick="selectQuestionCount(999)" data-count="999" class="count-btn py-3 px-4 rounded-xl border border-warmBorder bg-paper text-slate-700 hover:border-slate-300 font-semibold text-sm transition-all">
+                                全部題庫
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="startNormalQuiz()" class="w-full py-4 px-6 rounded-xl bg-academicBlue hover:bg-slate-800 text-white font-bold text-base sm:text-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                            <span>開始綜合測驗</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：錯題本快速入口 (佔1欄) -->
+                <div class="bg-white rounded-2xl p-6 border border-warmBorder shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-serif font-bold text-lg text-indigoInk">專屬錯題本</h3>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">自動收錄</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                            測驗中答錯的題目會自動儲存在此瀏覽器中，方便隨時針對弱點反覆重練。
+                        </p>
+                        
+                        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 text-center mb-6">
+                            <div class="text-xs font-medium text-amber-800 mb-1">目前累積錯題數</div>
+                            <div class="text-3xl font-serif font-bold text-amberGold" id="home-mistake-count">0</div>
+                            <div class="text-xs text-slate-500 mt-1">題待複習</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button onclick="startMistakeQuiz()" id="btn-home-practice-mistakes" class="w-full py-3 px-4 rounded-xl bg-amberGold hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            <span>進入錯題本重練</span>
+                        </button>
+                        <button onclick="openMistakeManager()" class="w-full py-2.5 px-4 rounded-xl border border-warmBorder hover:bg-paper text-slate-700 font-medium text-sm transition-colors">
+                            檢視與管理錯題清單
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部小提示 -->
+            <div class="text-center text-xs text-slate-400 pt-2">
+                💡 電腦版作答提示：可使用鍵盤數字鍵 <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">1</kbd>~<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">4</kbd> 選擇答案，按 <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Enter</kbd> 進入下一題。
+            </div>
+        </section>
+
+        <!-- ================= 2. 測驗進行區 ================= -->
+        <section id="view-quiz" class="hidden fade-in space-y-5">
+            <!-- 頂部狀態列 -->
+            <div class="bg-white rounded-2xl p-4 sm:px-6 border border-warmBorder shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-mode-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-academicBlue">綜合測驗</span>
+                        <span class="text-sm font-bold text-indigoInk">
+                            第 <span id="quiz-current-num" class="text-academicBlue text-base">1</span> / <span id="quiz-total-num">10</span> 題
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium text-slate-600">
+                            目前得分：<strong id="quiz-score" class="text-emerald-600 font-bold">0</strong>
+                        </span>
+                        <button onclick="confirmExitQuiz()" class="text-xs text-slate-400 hover:text-rose-600 font-medium px-2 py-1 rounded hover:bg-rose-50 transition-colors">
+                            結束測驗
+                        </button>
+                    </div>
+                </div>
+                <!-- 進度條 -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-academicBlue transition-all duration-300 rounded-full" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- 錯題模式專屬設定列 (僅在錯題重練時顯示) -->
+            <div id="mistake-mode-toolbar" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+                <span class="text-amber-900 font-medium flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-amberGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    錯題重練模式
+                </span>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-amber-900 font-medium select-none">
+                    <input type="checkbox" id="chk-auto-remove-mistake" class="w-4 h-4 text-amberGold rounded focus:ring-amberGold">
+                    <span>答對時自動移出錯題本</span>
+                </label>
+            </div>
+
+            <!-- 題目卡片 -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-warmBorder shadow-sm space-y-6">
+                <div>
+                    <span id="question-type-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-academicBlue mb-3">
+                        看書選作者
+                    </span>
+                    <h2 id="question-text" class="font-serif text-xl sm:text-2xl font-bold text-indigoInk leading-relaxed">
+                        題目載入中...
+                    </h2>
+                </div>
+
+                <!-- 四個選項容器 -->
+                <div id="options-container" class="space-y-3">
+                    <!-- 動態生成選項按鈕 -->
+                </div>
+
+                <!-- 作答後的即時回饋與學者解析卡片 -->
+                <div id="feedback-area" class="hidden fade-in pt-4 border-t border-warmBorder space-y-4">
+                    <!-- 對錯狀態提示條 -->
+                    <div id="feedback-banner" class="p-4 rounded-xl flex items-start sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span id="feedback-icon" class="text-xl"></span>
+                            <div>
+                                <div id="feedback-title" class="font-bold text-base"></div>
+                                <div id="feedback-subtitle" class="text-xs sm:text-sm opacity-90"></div>
+                            </div>
+                        </div>
+                        <!-- 錯題模式答對時的單題移出按鈕 -->
+                        <button id="btn-remove-this-mistake" onclick="removeCurrentQuestionFromMistakes()" class="hidden shrink-0 px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white text-emerald-700 border border-emerald-300 text-xs font-bold shadow-sm transition-all">
+                            ✓ 移出錯題本
+                        </button>
+                    </div>
+
+                    <!-- 學者完整資料庫卡片 -->
+                    <div class="bg-paper rounded-xl p-5 border border-warmBorder space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-bold text-academicBlue uppercase tracking-wider">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                            <span>學者／作家完整檔案解析</span>
+                        </div>
+                        <div class="font-serif font-bold text-lg text-indigoInk" id="detail-scholar-name"></div>
+                        <div id="detail-scholar-works-row" class="text-sm text-slate-700 flex items-start gap-2">
+                            <span class="shrink-0 font-bold text-slate-500">📚 代表著作：</span>
+                            <span id="detail-scholar-works"></span>
+                        </div>
+                        <div id="detail-scholar-concepts-row" class="text-sm text-slate-700 flex items-start gap-2">
+                            <span class="shrink-0 font-bold text-slate-500">💡 核心概念：</span>
+                            <span id="detail-scholar-concepts"></span>
+                        </div>
+                    </div>
+
+                    <!-- 下一題按鈕 -->
+                    <div class="flex justify-end pt-2">
+                        <button id="btn-next-question" onclick="nextQuestion()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-academicBlue hover:bg-slate-800 text-white font-bold text-base shadow-md transition-all flex items-center justify-center gap-2">
+                            <span id="btn-next-text">下一題</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. 測驗結算畫面 ================= -->
+        <section id="view-result" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-10 border border-warmBorder shadow-sm text-center">
+                <div class="w-16 h-16 rounded-2xl bg-blue-50 text-academicBlue mx-auto flex items-center justify-center mb-4">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-indigoInk mb-2">測驗完成！</h2>
+                <p class="text-slate-500 text-sm mb-8" id="result-subtitle">以下是本次測驗的成績統計與錯題檢討</p>
+
+                <!-- 數據統計卡片 -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto mb-8">
+                    <div class="bg-paper rounded-xl p-4 border border-warmBorder">
+                        <div class="text-xs text-slate-500 mb-1">總得分</div>
+                        <div class="text-2xl sm:text-3xl font-serif font-bold text-academicBlue" id="result-score">0</div>
+                    </div>
+                    <div class="bg-emerald-50/60 rounded-xl p-4 border border-emerald-200">
+                        <div class="text-xs text-emerald-700 mb-1">答對題數</div>
+                        <div class="text-2xl sm:text-3xl font-serif font-bold text-emerald-600" id="result-correct">0</div>
+                    </div>
+                    <div class="bg-rose-50/60 rounded-xl p-4 border border-rose-200">
+                        <div class="text-xs text-rose-700 mb-1">答錯題數</div>
+                        <div class="text-2xl sm:text-3xl font-serif font-bold text-rose-600" id="result-wrong">0</div>
+                    </div>
+                </div>
+
+                <!-- 操作按鈕群 -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="retrySameSettings()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-academicBlue hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition-all">
+                        再測一次（同設定）
+                    </button>
+                    <button id="btn-result-practice-mistakes" onclick="startMistakeQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amberGold hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition-all">
+                        立即重練錯題本 (<span id="result-total-mistakes">0</span>)
+                    </button>
+                    <button onclick="goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-warmBorder hover:bg-paper text-slate-700 font-semibold text-sm transition-colors">
+                        返回首頁
+                    </button>
+                </div>
+            </div>
+
+            <!-- 本次答錯題目一覽 -->
+            <div id="session-mistakes-section" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-warmBorder shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-warmBorder pb-3">
+                    <h3 class="font-serif font-bold text-lg text-indigoInk flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        本次答錯題目檢討（已自動收錄至錯題本）
+                    </h3>
+                </div>
+                <div id="session-mistakes-list" class="space-y-4">
+                    <!-- 動態生成本次錯題 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4. 錯題本管理頁面 ================= -->
+        <section id="view-mistakes" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-warmBorder shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-indigoInk flex items-center gap-2">
+                        <span>專屬錯題本管理</span>
+                        <span id="manager-mistake-count" class="px-2.5 py-0.5 text-sm rounded-full bg-amber-100 text-amber-800">0</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">檢視歷次答錯的題目與完整解析，可隨時進行錯題測驗或單獨移除。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="startMistakeQuiz()" id="btn-manager-start" class="px-4 py-2.5 rounded-xl bg-amberGold hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all">
+                        開始錯題重練
+                    </button>
+                    <button onclick="requestClearAllMistakes()" id="btn-manager-clear" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 disabled:pointer-events-none font-medium text-sm transition-colors">
+                        清空全部
+                    </button>
+                    <button onclick="goHome()" class="px-4 py-2.5 rounded-xl border border-warmBorder hover:bg-paper text-slate-700 font-medium text-sm transition-colors">
+                        返回首頁
+                    </button>
+                </div>
+            </div>
+
+            <!-- 清空確認橫幅 (取代原生 confirm()) -->
+            <div id="clear-confirm-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-sm text-rose-900 font-medium">
+                    ⚠️ 確定要清空所有錯題紀錄嗎？此動作無法復原。
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="confirmClearAllMistakes()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">確定清空</button>
+                    <button onclick="cancelClearAllMistakes()" class="px-4 py-2 rounded-lg bg-white border border-rose-200 text-rose-700 text-xs font-bold">取消</button>
+                </div>
+            </div>
+
+            <!-- 錯題清單容器 -->
+            <div id="mistake-list-container" class="space-y-4">
+                <!-- 動態渲染錯題卡片 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-warmBorder bg-white/60 py-5 mt-12 text-center text-xs text-slate-400">
+        文學與哲學理論綜合測驗系統｜資料儲存於本機瀏覽器 LocalStorage
+    </footer>
+
+    <script>
+        // ============================================================================
+        // 1. 核心資料庫：完整收錄 61 位學者/作家與其著作、核心概念
+        // ============================================================================
+        const SCHOLARS_DB = [
+            { id: 1, name: "T. S. 艾略特 (T. S. Eliot)", works: ["《普魯弗洛克的情歌》", "《荒原》"], concepts: [] },
+            { id: 2, name: "詹姆斯·奧古斯丁·阿洛伊修斯·喬伊斯 (James Augustine Aloysius Joyce)", works: ["《尤利西斯》"], concepts: [] },
+            { id: 3, name: "維吉尼亞·吳爾芙 (Virginia Woolf)", works: ["《自己的房間》"], concepts: [] },
+            { id: 4, name: "威廉·巴特勒·葉慈 (William Butler Yeats)", works: ["《烏辛之浪跡及其他詩作》"], concepts: ["現代主義詩作與文集代表（著有《烏辛之浪跡及其他詩作》）"] },
+            { id: 5, name: "艾茲拉·龐德 (Ezra Pound)", works: ["《比薩詩章》"], concepts: [] },
+            { id: 6, name: "夏爾·波特萊爾 (Charles Baudelaire)", works: ["《惡之花》", "《現代生活的畫家》"], concepts: ["在《現代生活的畫家》提出現代論概念，乃是一種與傳統對立的方式"] },
+            { id: 7, name: "居斯塔夫·福樓拜 (Gustave Flaubert)", works: ["《包法利夫人》"], concepts: [] },
+            { id: 8, name: "弗拉迪米爾·納博可夫 (Vladimir Nabokov)", works: ["《蘿莉塔》"], concepts: [] },
+            { id: 9, name: "尚-法蘭索瓦·李歐塔 (Jean-François Lyotard)", works: ["《後現代狀況》"], concepts: [] },
+            { id: 10, name: "尚·布希亞／鮑德里亞 (Jean Baudrillard)", works: ["《擬像與模擬》"], concepts: [] },
+            { id: 11, name: "尼克拉斯·盧曼 (Niklas Luhmann)", works: ["《社會系統》"], concepts: [] },
+            { id: 12, name: "皮耶·布赫迪厄 (Pierre Bourdieu)", works: ["《文化生成場》"], concepts: ["提出「場域（Field）」與「慣習（Habitus）」"] },
+            { id: 13, name: "安東尼·吉登斯 (Anthony Giddens)", works: ["《現代性後果》"], concepts: ["提出結構理論，強調斷裂性（將人拔離傳統，帶來變革）與兩重性（悲喜交加的矛盾後果）"] },
+            { id: 14, name: "盧卡奇·捷爾吉 (Lukács György)", works: [], concepts: ["提出社會安定有助敘事傳統的形成，強權統治引發敘事危機"] },
+            { id: 15, name: "貝托爾特·布萊希特 (Bertholt Brecht)", works: [], concepts: ["鼓勵文藝表現的方法迥異，應鼓吹持續創新"] },
+            { id: 16, name: "歌德和巴爾札克", works: [], concepts: ["寫作屬於資本主義上升期"] },
+            { id: 17, name: "埃米爾·左拉 (Émile Zola)", works: [], concepts: ["自然寫作（在資本主義成熟期）"] },
+            { id: 18, name: "狄奧多·W·阿多諾 (Theodor W. Adorno)", works: ["《啟蒙辯證法》"], concepts: ["提出現代主義是表徵危機，因為語言的渾沌不明和滑動，使得模仿論與表現論成為空談"] },
+            { id: 19, name: "華特·班雅明 (Walter Benjamin)", works: ["《機械複製時代的藝術作品》"], concepts: ["提出「光暈（Aura）」，主張藝術有「獨一無二性」與「真實權威性」"] },
+            { id: 20, name: "屈瑞林 (Lionel Trilling)", works: [], concepts: ["在後現代主義中與丹尼爾·貝爾同為保守派"] },
+            { id: 21, name: "丹尼爾·貝爾 (Daniel Bell)", works: ["《資本主義文化矛盾》"], concepts: ["提出經濟、文化、政治三個議題，要求規範文藝，重建信仰並試圖恢復秩序"] },
+            { id: 22, name: "約翰·巴思 (John Barth)", works: ["《衰竭的文學》"], concepts: [] },
+            { id: 23, name: "萊斯利·費德勒 (Leslie A. Fiedler)", works: ["《小說的終結》"], concepts: [] },
+            { id: 24, name: "蘇珊·桑塔格 (Susan Sontag)", works: ["《反對闡釋》"], concepts: [] },
+            { id: 25, name: "伊哈布·哈桑 (Ihab Hassan)", works: ["《超批評：時代的七種思辨》"], concepts: [] },
+            { id: 26, name: "查爾斯·詹克斯 (Charles Jencks)", works: ["《後現代建築語言》"], concepts: [] },
+            { id: 27, name: "尤爾根·哈伯瑪斯 (Jürgen Habermas)", works: ["《現代性：一項未竟的工程》", "《現代性對後現代性》", "《現代性哲學話語》"], concepts: [] },
+            { id: 28, name: "蓋歐格·威廉·弗里德里希·黑格爾 (G. W. F. Hegel)", works: [], concepts: ["最先提出現代性概念，認為其核心是主體性；啟蒙主張理性卻帶來分割與紛爭，因此提出「理性狡詰」擱置問題"] },
+            { id: 29, name: "伊曼努爾·康德 (Immanuel Kant)", works: ["《純粹理性批判》", "《實踐理性批判》", "《判斷力批判》"], concepts: ["提出科學（認知工具理性）、道德（道德實踐理性）、藝術（藝術表達理性）三種理性"] },
+            { id: 30, name: "弗里德里希·尼采 (Friedrich Wilhelm Nietzsche)", works: ["《悲劇的誕生》", "《查拉圖斯特拉如是說》"], concepts: ["提出「權力意志」，強調無意識與本能，否定傳統倫理道德與基督教；視藝術為救贖之星（取代宗教）；告別啟蒙並批判黑格爾"] },
+            { id: 31, name: "大衛·艾彌爾·涂爾幹 (David Émile Durkheim)", works: ["《社會分工論》", "《自殺論》"], concepts: ["認為工業化分工會加劇競爭心理和自殺傾向"] },
+            { id: 32, name: "馬克斯·韋伯 (Max Weber)", works: [], concepts: ["認為官僚機構壓抑精神生活，犧牲個人自由"] },
+            { id: 33, name: "邁耶·霍華德·艾布拉姆斯 (Meyer Howard Abrams)", works: ["《鏡與燈》", "《文學術語彙編》"], concepts: ["在《鏡與燈》中提出文學四要素（作品、讀者、作家、世界）；指出現代主義是與傳統實行有意的、徹底的決裂"] },
+            { id: 34, name: "馬塞爾·普魯斯特 (Marcel Proust)", works: ["《追憶似水年華》"], concepts: [] },
+            { id: 35, name: "巴勃羅·畢卡索 (Pablo Ruiz Picasso)", works: [], concepts: ["立體派繪畫代表人物"] },
+            { id: 36, name: "S.H. 拉扎 (S.H. Raza)", works: [], concepts: ["抽象派繪畫代表人物"] },
+            { id: 37, name: "弗朗西斯·畢卡比亞 (Francis Picabia)", works: [], concepts: ["達達派繪畫代表人物"] },
+            { id: 38, name: "伊果·史特拉汶斯基 (Igor Stravinsky)", works: ["《春之祭》"], concepts: [] },
+            { id: 39, name: "歐文·豪 (Irving Howe)", works: ["《現代主義的概念》"], concepts: ["說明界定何謂現代主義不是重點，而是保持這一題目的活力"] },
+            { id: 40, name: "馬克·吐溫 (Mark Twain)", works: ["《哈克貝里·費恩歷險記》"], concepts: [] },
+            { id: 41, name: "卡爾·馬克思 (Karl Marx)", works: ["《資本論》"], concepts: ["認為經濟是一切行為的根本原因並影響社會進程；資本主義將激化階級鬥爭與東西衝突"] },
+            { id: 42, name: "培根 (Francis Bacon)", works: ["《論文》"], concepts: ["十七世紀英國文學散文代表（著有《論文》）"] },
+            { id: 43, name: "約翰·鄧恩 (John Donne)", works: ["《步道辭》"], concepts: [] },
+            { id: 44, name: "約翰·班揚 (John Bunyan)", works: ["《豐盛的恩典》"], concepts: ["精神自傳《豐盛的恩典》的作者"] },
+            { id: 45, name: "尼古拉·布瓦洛 (Nicolas Boileau)", works: ["《詩學》"], concepts: [] },
+            { id: 46, name: "湯瑪斯·霍布斯 (Thomas Hobbes)", works: ["《利維坦》"], concepts: [] },
+            { id: 47, name: "克拉倫登伯爵 (Edward Hyde)", works: ["《反叛史》"], concepts: [] },
+            { id: 48, name: "法蘭索瓦·德·拉羅希福可 (François de La Rochefoucauld)", works: ["《人性箴言》"], concepts: [] },
+            { id: 49, name: "塞維涅夫人 (Madame de Sévigné)", works: ["《寫給女兒的書信》"], concepts: ["17世紀書信作家，著有《寫給女兒的書信》"] },
+            { id: 50, name: "勒內·笛卡兒 (René Descartes)", works: ["《哲學原理》"], concepts: ["在《哲學原理》中提出「我思」"] },
+            { id: 51, name: "愛德華·吉本 (Edward Gibbon)", works: ["《羅馬帝國衰亡史》"], concepts: [] },
+            { id: 52, name: "聖若望·亨利·紐曼 (St. John Henry Newman)", works: ["《神學沉思》"], concepts: ["神學家，著有《神學沉思》"] },
+            { id: 53, name: "約翰·M·艾里斯 (John M. Ellis)", works: [], concepts: ["提出「文學」一詞起的作用類似「雜草」"] },
+            { id: 54, name: "艾弗·阿姆斯壯·理查茲 (I. A. Richards)", works: ["《實用批評》"], concepts: ["提出文學的價值判斷是非常隨意和主觀的"] },
+            { id: 55, name: "羅曼·雅各布遜 (Roman Osipovich Jakobson)", works: [], concepts: ["提出「文學是對普通語言施加有組織的暴力」（五位俄國形式主義者之一）"], isRussianFormalist: true },
+            { id: 56, name: "奧西普·普希金 (Sergeyevich Pushkin)", works: ["《歐根·奧涅金》"], concepts: ["《歐根·奧涅金》還是會被寫出來（列於俄國形式主義相關條目）"], isRussianFormalist: true },
+            { id: 57, name: "維克多·斯克洛夫斯基 (Viktor Shklovsky)", works: [], concepts: ["對斯特恩的《項狄傳》(商第傳)做惡作劇評論，認為它是世界文學中最典型的小說（五位俄國形式主義者之一）"], isRussianFormalist: true },
+            { id: 58, name: "鮑里斯·艾欽包姆 (Boris Eikhenbaum)", works: [], concepts: ["五位俄國形式主義者之一"], isRussianFormalist: true, pureFormalistOnly: true },
+            { id: 59, name: "鮑里斯·托馬舍夫斯基 (Boris Tomashevsky)", works: [], concepts: ["五位俄國形式主義者之一"], isRussianFormalist: true, pureFormalistOnly: true },
+            { id: 60, name: "喬納森·卡勒 (Jonathan Culler)", works: ["《文學理論》", "〈文學是什麼？它有關係嗎？〉"], concepts: [] },
+            { id: 61, name: "特雷·伊格爾頓 (Terence Francis Eagleton)", works: ["《二十世紀西方文學理論》"], concepts: [] }
+        ];
+
+        // ============================================================================
+        // 2. 狀態管理與 LocalStorage 持久化
+        // ============================================================================
+        const STORAGE_KEY = 'lit_phil_quiz_mistakes_v1';
+
+        let appState = {
+            selectedTypes: ['bookToAuthor', 'authorToBook', 'conceptToAuthor'],
+            questionCount: 10,
+            mode: 'normal', // 'normal' | 'mistake'
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            answeredCurrent: false,
+            sessionMistakes: [], // 本次測驗答錯的題目
+            mistakes: [] // LocalStorage 儲存的錯題陣列
+        };
+
+        // 初始化載入
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMistakesFromStorage();
+            updateMistakeCounters();
+            setupKeyboardShortcuts();
+        });
+
+        function loadMistakesFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    appState.mistakes = JSON.parse(raw);
+                }
+            } catch (e) {
+                console.error("讀取錯題本失敗:", e);
+                appState.mistakes = [];
+            }
+        }
+
+        function saveMistakesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.mistakes));
+                updateMistakeCounters();
+            } catch (e) {
+                console.error("儲存錯題本失敗:", e);
+            }
+        }
+
+        function updateMistakeCounters() {
+            const count = appState.mistakes.length;
+            document.getElementById('nav-mistake-count').textContent = count;
+            document.getElementById('home-mistake-count').textContent = count;
+            document.getElementById('manager-mistake-count').textContent = count;
+            document.getElementById('result-total-mistakes').textContent = count;
+
+            const homeBtn = document.getElementById('btn-home-practice-mistakes');
+            const managerStartBtn = document.getElementById('btn-manager-start');
+            const managerClearBtn = document.getElementById('btn-manager-clear');
+            const resultMistakeBtn = document.getElementById('btn-result-practice-mistakes');
+
+            if (homeBtn) homeBtn.disabled = count === 0;
+            if (managerStartBtn) managerStartBtn.disabled = count === 0;
+            if (managerClearBtn) managerClearBtn.disabled = count === 0;
+            if (resultMistakeBtn) {
+                resultMistakeBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+            }
+        }
+
+        // ============================================================================
+        // 3. 動態出題引擎
+        // ============================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * 建立所有可能的題目池，並依據使用者勾選的題型進行抽樣
+         */
+        function generateQuizQuestions(allowedTypes, maxCount) {
+            const pool = [];
+
+            // 收集所有作品清單 (供題型 B 當作干擾選項)
+            const allWorksList = [];
+            SCHOLARS_DB.forEach(s => {
+                s.works.forEach(w => {
+                    if (!allWorksList.includes(w)) allWorksList.push(w);
+                });
+            });
+
+            SCHOLARS_DB.forEach(scholar => {
+                // 1. 【看書選作者】 bookToAuthor
+                if (allowedTypes.includes('bookToAuthor') && scholar.works.length > 0) {
+                    scholar.works.forEach(work => {
+                        const distractors = shuffleArray(
+                            SCHOLARS_DB.filter(s => s.id !== scholar.id).map(s => s.name)
+                        ).slice(0, 3);
+
+                        pool.push({
+                            uid: `bookToAuthor_${scholar.id}_${work}`,
+                            type: 'bookToAuthor',
+                            typeLabel: '看書選作者',
+                            scholarId: scholar.id,
+                            questionText: `請問${work}是下列哪位作家／學者的著作？`,
+                            correctAnswer: scholar.name,
+                            options: shuffleArray([scholar.name, ...distractors])
+                        });
+                    });
+                }
+
+                // 2. 【看人選著作】 authorToBook
+                if (allowedTypes.includes('authorToBook') && scholar.works.length > 0) {
+                    scholar.works.forEach(work => {
+                        // 排除該作者的所有著作，避免多選歧義
+                        const distractors = shuffleArray(
+                            allWorksList.filter(w => !scholar.works.includes(w))
+                        ).slice(0, 3);
+
+                        pool.push({
+                            uid: `authorToBook_${scholar.id}_${work}`,
+                            type: 'authorToBook',
+                            typeLabel: '看人選著作',
+                            scholarId: scholar.id,
+                            questionText: `請問下列哪一部作品是「${scholar.name}」的著作？`,
+                            correctAnswer: work,
+                            options: shuffleArray([work, ...distractors])
+                        });
+                    });
+                }
+
+                // 3. 【看概念選提出者】 conceptToAuthor
+                if (allowedTypes.includes('conceptToAuthor') && scholar.concepts.length > 0) {
+                    scholar.concepts.forEach((concept, idx) => {
+                        if (scholar.pureFormalistOnly) {
+                            // 特殊處理：避免「五位俄國形式主義者之一」出現多選模糊
+                            const distractors = shuffleArray(
+                                SCHOLARS_DB.filter(s => !s.isRussianFormalist).map(s => s.name)
+                            ).slice(0, 3);
+
+                            pool.push({
+                                uid: `conceptToAuthor_${scholar.id}_formalist`,
+                                type: 'conceptToAuthor',
+                                typeLabel: '看概念選提出者',
+                                scholarId: scholar.id,
+                                questionText: `請問下列哪位學者屬於「五位俄國形式主義者」之一？`,
+                                correctAnswer: scholar.name,
+                                options: shuffleArray([scholar.name, ...distractors])
+                            });
+                        } else {
+                            // 若題幹提到俄國形式主義，干擾項也避開其他形式主義者以求最嚴謹
+                            const isFormalistConcept = concept.includes('俄國形式主義');
+                            const candidateDistractors = SCHOLARS_DB.filter(s => {
+                                if (s.id === scholar.id) return false;
+                                if (isFormalistConcept && s.isRussianFormalist) return false;
+                                return true;
+                            }).map(s => s.name);
+
+                            const distractors = shuffleArray(candidateDistractors).slice(0, 3);
+
+                            pool.push({
+                                uid: `conceptToAuthor_${scholar.id}_${idx}`,
+                                type: 'conceptToAuthor',
+                                typeLabel: '看概念選提出者',
+                                scholarId: scholar.id,
+                                questionText: `請問「${concept}」是由下列哪位學者／作家所提出或具有的特色？`,
+                                correctAnswer: scholar.name,
+                                options: shuffleArray([scholar.name, ...distractors])
+                            });
+                        }
+                    });
+                }
+            });
+
+            // 為了讓三種題型在隨機抽取時分布更均勻，先按題型分組打亂再交錯合併
+            const grouped = {
+                bookToAuthor: shuffleArray(pool.filter(q => q.type === 'bookToAuthor')),
+                authorToBook: shuffleArray(pool.filter(q => q.type === 'authorToBook')),
+                conceptToAuthor: shuffleArray(pool.filter(q => q.type === 'conceptToAuthor'))
+            };
+
+            const balancedPool = [];
+            let hasMore = true;
+            while (hasMore) {
+                hasMore = false;
+                for (const t of allowedTypes) {
+                    if (grouped[t] && grouped[t].length > 0) {
+                        balancedPool.push(grouped[t].pop());
+                        hasMore = true;
+                    }
+                }
+            }
+
+            const selected = maxCount >= balancedPool.length ? balancedPool : balancedPool.slice(0, maxCount);
+            return shuffleArray(selected);
+        }
+
+        // ============================================================================
+        // 4. 首頁互動與設定控制
+        // ============================================================================
+        function updateTypeCardStyle(typeKey) {
+            const chk = document.getElementById(`chk-${typeKey}`);
+            const label = document.getElementById(`label-type-${typeKey}`);
+            if (chk.checked) {
+                label.classList.remove('border-warmBorder', 'bg-paper', 'opacity-70');
+                label.classList.add('border-academicBlue', 'bg-blue-50/40');
+            } else {
+                label.classList.remove('border-academicBlue', 'bg-blue-50/40');
+                label.classList.add('border-warmBorder', 'bg-paper', 'opacity-70');
+            }
+        }
+
+        function selectQuestionCount(count) {
+            appState.questionCount = count;
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                const btnCount = parseInt(btn.getAttribute('data-count'), 10);
+                if (btnCount === count) {
+                    btn.className = 'count-btn py-3 px-4 rounded-xl border-2 border-academicBlue bg-academicBlue text-white font-bold text-sm shadow-sm transition-all';
+                } else {
+                    btn.className = 'count-btn py-3 px-4 rounded-xl border border-warmBorder bg-paper text-slate-700 hover:border-slate-300 font-semibold text-sm transition-all';
+                }
+            });
+        }
+
+        function getSelectedTypesFromUI() {
+            const types = [];
+            if (document.getElementById('chk-bookToAuthor').checked) types.push('bookToAuthor');
+            if (document.getElementById('chk-authorToBook').checked) types.push('authorToBook');
+            if (document.getElementById('chk-conceptToAuthor').checked) types.push('conceptToAuthor');
+            return types;
+        }
+
+        // ============================================================================
+        // 5. 測驗流程控制 (一般測驗 & 錯題重練)
+        // ============================================================================
+        function switchView(viewId) {
+            ['view-home', 'view-quiz', 'view-result', 'view-mistakes'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            updateMistakeCounters();
+            switchView('view-home');
+        }
+
+        function startNormalQuiz() {
+            const types = getSelectedTypesFromUI();
+            if (types.length === 0) {
+                showToast('請至少勾選一種練習題型！', 'warning');
+                return;
+            }
+            appState.selectedTypes = types;
+            appState.mode = 'normal';
+            appState.questions = generateQuizQuestions(types, appState.questionCount);
+            appState.currentIndex = 0;
+            appState.score = 0;
+            appState.sessionMistakes = [];
+
+            setupQuizUI();
+            switchView('view-quiz');
+            renderCurrentQuestion();
+        }
+
+        function retrySameSettings() {
+            if (appState.mode === 'mistake') {
+                startMistakeQuiz();
+            } else {
+                startNormalQuiz();
+            }
+        }
+
+        function startMistakeQuiz() {
+            if (appState.mistakes.length === 0) {
+                showToast('目前錯題本是空的喔！', 'info');
+                return;
+            }
+            appState.mode = 'mistake';
+            // 複製錯題並重新打亂題目與選項順序
+            appState.questions = shuffleArray(appState.mistakes).map(m => ({
+                ...m,
+                options: shuffleArray(m.options)
+            }));
+            appState.currentIndex = 0;
+            appState.score = 0;
+            appState.sessionMistakes = [];
+
+            setupQuizUI();
+            switchView('view-quiz');
+            renderCurrentQuestion();
+        }
+
+        function setupQuizUI() {
+            const modeBadge = document.getElementById('quiz-mode-badge');
+            const mistakeToolbar = document.getElementById('mistake-mode-toolbar');
+
+            if (appState.mode === 'mistake') {
+                modeBadge.textContent = '錯題重練模式';
+                modeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800';
+                mistakeToolbar.classList.remove('hidden');
+            } else {
+                modeBadge.textContent = '綜合測驗';
+                modeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-academicBlue';
+                mistakeToolbar.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-total-num').textContent = appState.questions.length;
+            document.getElementById('quiz-score').textContent = '0';
+        }
+
+        function renderCurrentQuestion() {
+            const q = appState.questions[appState.currentIndex];
+            appState.answeredCurrent = false;
+
+            // 更新頂部進度
+            const currentNum = appState.currentIndex + 1;
+            const totalNum = appState.questions.length;
+            document.getElementById('quiz-current-num').textContent = currentNum;
+            document.getElementById('quiz-progress-bar').style.width = `${(currentNum / totalNum) * 100}%`;
+
+            // 題型標籤樣式
+            const typeTag = document.getElementById('question-type-tag');
+            typeTag.textContent = q.typeLabel;
+            if (q.type === 'bookToAuthor') {
+                typeTag.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-academicBlue mb-3';
+            } else if (q.type === 'authorToBook') {
+                typeTag.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-3';
+            } else {
+                typeTag.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 mb-3';
+            }
+
+            // 題幹
+            document.getElementById('question-text').textContent = q.questionText;
+
+            // 隱藏回饋區
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('btn-remove-this-mistake').classList.add('hidden');
+
+            // 渲染四個選項
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const labels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-warmBorder bg-paper/50 hover:bg-blue-50/50 hover:border-academicBlue/60 transition-all flex items-center gap-3.5 group focus:outline-none';
+                btn.setAttribute('data-option', optText);
+                btn.onclick = () => handleSelectOption(optText, btn);
+
+                btn.innerHTML = `
+                    <span class="option-letter w-8 h-8 rounded-lg bg-white border border-warmBorder text-slate-600 font-bold text-sm flex items-center justify-center shrink-0 group-hover:border-academicBlue group-hover:text-academicBlue transition-colors">
+                        ${labels[idx]}
+                    </span>
+                    <span class="font-medium text-indigoInk text-base leading-snug flex-1">${optText}</span>
+                    <span class="option-status-icon text-lg shrink-0"></span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // 更新下一題按鈕文字
+            const nextText = document.getElementById('btn-next-text');
+            nextText.textContent = currentNum === totalNum ? '查看測驗結果' : '下一題';
+        }
+
+        function handleSelectOption(selectedText, clickedBtn) {
+            if (appState.answeredCurrent) return;
+            appState.answeredCurrent = true;
+
+            const q = appState.questions[appState.currentIndex];
+            const isCorrect = selectedText === q.correctAnswer;
+
+            // 鎖定所有選項並標示對錯顏色
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-blue-50/50', 'hover:border-academicBlue/60');
+                const optVal = btn.getAttribute('data-option');
+                const letterBox = btn.querySelector('.option-letter');
+                const statusIcon = btn.querySelector('.option-status-icon');
+
+                if (optVal === q.correctAnswer) {
+                    // 正確答案標綠
+                    btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-center gap-3.5 transition-all';
+                    letterBox.className = 'option-letter w-8 h-8 rounded-lg bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shrink-0';
+                    statusIcon.textContent = '✓';
+                    statusIcon.classList.add('text-emerald-600', 'font-bold');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    // 選錯的選項標紅
+                    btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-center gap-3.5 transition-all';
+                    letterBox.className = 'option-letter w-8 h-8 rounded-lg bg-rose-500 text-white font-bold text-sm flex items-center justify-center shrink-0';
+                    statusIcon.textContent = '✕';
+                    statusIcon.classList.add('text-rose-600', 'font-bold');
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+
+            // 計分與錯題處理
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const subtitle = document.getElementById('feedback-subtitle');
+            const removeBtn = document.getElementById('btn-remove-this-mistake');
+
+            if (isCorrect) {
+                appState.score += 1;
+                document.getElementById('quiz-score').textContent = appState.score;
+
+                banner.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start sm:items-center justify-between gap-3';
+                icon.textContent = '🎉';
+                title.textContent = '回答正確！';
+                subtitle.textContent = '掌握得很好，請繼續保持。';
+
+                // 若在錯題模式中答對
+                if (appState.mode === 'mistake') {
+                    const autoRemove = document.getElementById('chk-auto-remove-mistake').checked;
+                    if (autoRemove) {
+                        removeMistakeByUid(q.uid, false);
+                        subtitle.textContent = '已答對，系統已自動將此題移出錯題本！';
+                    } else {
+                        removeBtn.classList.remove('hidden');
+                        removeBtn.disabled = false;
+                        removeBtn.textContent = '✓ 移出錯題本';
+                    }
+                }
+            } else {
+                banner.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start sm:items-center justify-between gap-3';
+                icon.textContent = '📝';
+                title.textContent = '答錯了！已自動收錄至錯題本';
+                subtitle.textContent = `正確答案是：${q.correctAnswer}`;
+
+                appState.sessionMistakes.push({
+                    ...q,
+                    userAnswer: selectedText
+                });
+                recordMistakeToStorage(q);
+            }
+
+            // 填入學者完整檔案解析
+            const scholar = SCHOLARS_DB.find(s => s.id === q.scholarId);
+            if (scholar) {
+                document.getElementById('detail-scholar-name').textContent = scholar.name;
+
+                const worksRow = document.getElementById('detail-scholar-works-row');
+                if (scholar.works && scholar.works.length > 0) {
+                    worksRow.classList.remove('hidden');
+                    document.getElementById('detail-scholar-works').textContent = scholar.works.join('、');
+                } else {
+                    worksRow.classList.add('hidden');
+                }
+
+                const conceptsRow = document.getElementById('detail-scholar-concepts-row');
+                if (scholar.concepts && scholar.concepts.length > 0) {
+                    conceptsRow.classList.remove('hidden');
+                    document.getElementById('detail-scholar-concepts').textContent = scholar.concepts.join('；');
+                } else {
+                    conceptsRow.classList.add('hidden');
+                }
+            }
+
+            document.getElementById('feedback-area').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (appState.currentIndex + 1 < appState.questions.length) {
+                appState.currentIndex += 1;
+                renderCurrentQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function confirmExitQuiz() {
+            // 直接結算目前已作答進度或返回首頁
+            goHome();
+        }
+
+        // ============================================================================
+        // 6. 錯題本收錄與管理邏輯
+        // ============================================================================
+        function recordMistakeToStorage(questionObj) {
+            const existingIndex = appState.mistakes.findIndex(m => m.uid === questionObj.uid);
+            if (existingIndex !== -1) {
+                appState.mistakes[existingIndex].wrongCount = (appState.mistakes[existingIndex].wrongCount || 1) + 1;
+                appState.mistakes[existingIndex].lastWrongAt = new Date().toLocaleDateString('zh-TW');
+            } else {
+                appState.mistakes.unshift({
+                    uid: questionObj.uid,
+                    type: questionObj.type,
+                    typeLabel: questionObj.typeLabel,
+                    scholarId: questionObj.scholarId,
+                    questionText: questionObj.questionText,
+                    correctAnswer: questionObj.correctAnswer,
+                    options: questionObj.options,
+                    wrongCount: 1,
+                    lastWrongAt: new Date().toLocaleDateString('zh-TW')
+                });
+            }
+            saveMistakesToStorage();
+        }
+
+        function removeMistakeByUid(uid, showNotification = true) {
+            appState.mistakes = appState.mistakes.filter(m => m.uid !== uid);
+            saveMistakesToStorage();
+            if (showNotification) {
+                showToast('已從錯題本中移除該題', 'success');
+            }
+        }
+
+        function removeCurrentQuestionFromMistakes() {
+            const q = appState.questions[appState.currentIndex];
+            removeMistakeByUid(q.uid, true);
+            const btn = document.getElementById('btn-remove-this-mistake');
+            btn.disabled = true;
+            btn.textContent = '已移出 ✓';
+        }
+
+        function openMistakeManager() {
+            cancelClearAllMistakes();
+            renderMistakeManagerList();
+            switchView('view-mistakes');
+        }
+
+        function renderMistakeManagerList() {
+            updateMistakeCounters();
+            const container = document.getElementById('mistake-list-container');
+            container.innerHTML = '';
+
+            if (appState.mistakes.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-12 border border-warmBorder text-center space-y-3">
+                        <div class="text-4xl">✨</div>
+                        <h3 class="font-serif font-bold text-lg text-indigoInk">太棒了！目前沒有任何錯題</h3>
+                        <p class="text-sm text-slate-500">進行綜合測驗時，若有答錯的題目會自動收錄到這裡。</p>
+                        <div class="pt-2">
+                            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-academicBlue text-white font-bold text-sm hover:bg-slate-800 transition-colors">
+                                前往開始測驗
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            appState.mistakes.forEach((m, idx) => {
+                const scholar = SCHOLARS_DB.find(s => s.id === m.scholarId);
+                const worksText = scholar && scholar.works.length > 0 ? scholar.works.join('、') : '無特定單列書名';
+                const conceptsText = scholar && scholar.concepts.length > 0 ? scholar.concepts.join('；') : '無額外概念備註';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-5 sm:p-6 border border-warmBorder shadow-sm space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">#${idx + 1}</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-academicBlue">${m.typeLabel}</span>
+                            <span class="text-xs text-rose-600 font-semibold">累計答錯 ${m.wrongCount || 1} 次</span>
+                        </div>
+                        <button onclick="deleteMistakeFromManager('${m.uid}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors">
+                            移除此題
+                        </button>
+                    </div>
+                    <h4 class="font-serif font-bold text-base sm:text-lg text-indigoInk">${m.questionText}</h4>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-4 py-2.5 text-sm text-emerald-900">
+                        <span class="font-bold">✓ 正確答案：</span>${m.correctAnswer}
+                    </div>
+                    <div class="bg-paper rounded-xl p-3.5 text-xs sm:text-sm text-slate-600 space-y-1 border border-warmBorder/70">
+                        <div><strong class="text-slate-700">學者／作家：</strong>${scholar ? scholar.name : ''}</div>
+                        ${scholar && scholar.works.length > 0 ? `<div><strong class="text-slate-700">代表著作：</strong>${worksText}</div>` : ''}
+                        ${scholar && scholar.concepts.length > 0 ? `<div><strong class="text-slate-700">核心概念：</strong>${conceptsText}</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteMistakeFromManager(uid) {
+            removeMistakeByUid(uid, true);
+            renderMistakeManagerList();
+        }
+
+        function requestClearAllMistakes() {
+            document.getElementById('clear-confirm-banner').classList.remove('hidden');
+        }
+
+        function cancelClearAllMistakes() {
+            document.getElementById('clear-confirm-banner').classList.add('hidden');
+        }
+
+        function confirmClearAllMistakes() {
+            appState.mistakes = [];
+            saveMistakesToStorage();
+            cancelClearAllMistakes();
+            renderMistakeManagerList();
+            showToast('已清空所有錯題紀錄', 'info');
+        }
+
+        // ============================================================================
+        // 7. 結算畫面渲染
+        // ============================================================================
+        function showQuizResult() {
+            updateMistakeCounters();
+            const total = appState.questions.length;
+            const correct = appState.score;
+            const wrong = total - correct;
+            const percentage = Math.round((correct / total) * 100);
+
+            document.getElementById('result-score').textContent = `${percentage} 分`;
+            document.getElementById('result-correct').textContent = `${correct} 題`;
+            document.getElementById('result-wrong').textContent = `${wrong} 題`;
+            document.getElementById('result-subtitle').textContent =
+                percentage === 100 ? '太厲害了！全部答對，理論基礎非常紮實！' :
+                percentage >= 80 ? '表現優異！少數易混淆概念再複習一下就完美了。' :
+                '繼續加油！答錯的題目都已幫你收錄進錯題本囉。';
+
+            const sessionSection = document.getElementById('session-mistakes-section');
+            const sessionList = document.getElementById('session-mistakes-list');
+            sessionList.innerHTML = '';
+
+            if (appState.sessionMistakes.length > 0) {
+                sessionSection.classList.remove('hidden');
+                appState.sessionMistakes.forEach((item, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'p-4 rounded-xl bg-paper border border-warmBorder space-y-2';
+                    div.innerHTML = `
+                        <div class="text-xs font-bold text-academicBlue">${idx + 1}. [${item.typeLabel}]</div>
+                        <div class="font-serif font-bold text-indigoInk">${item.questionText}</div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-sm pt-1">
+                            <span class="text-rose-600">✕ 你的選擇：${item.userAnswer}</span>
+                            <span class="text-emerald-700 font-bold">✓ 正確答案：${item.correctAnswer}</span>
+                        </div>
+                    `;
+                    sessionList.appendChild(div);
+                });
+            } else {
+                sessionSection.classList.add('hidden');
+            }
+
+            switchView('view-result');
+        }
+
+        // ============================================================================
+        // 8. 輔助工具：Toast 訊息與鍵盤快捷鍵
+        // ============================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let colors = 'bg-slate-800 text-white';
+            if (type === 'success') colors = 'bg-emerald-700 text-white';
+            if (type === 'warning') colors = 'bg-amber-600 text-white';
+
+            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                const quizView = document.getElementById('view-quiz');
+                if (quizView.classList.contains('hidden')) return;
+
+                // 數字鍵 1~4 選擇選項
+                if (!appState.answeredCurrent && ['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('.option-btn');
+                    if (btns[idx]) {
+                        btns[idx].click();
+                    }
+                }
+                // Enter 鍵進入下一題
+                else if (appState.answeredCurrent && e.key === 'Enter') {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
