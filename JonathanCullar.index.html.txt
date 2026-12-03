@@ -1,0 +1,822 @@
+<script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts：Noto Serif TC 與 Inter 營造學術閱讀質感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <style><!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《文學理論》第二章：文學是什麼？它有關係嗎？測驗</title>
+  <!-- 載入 Tailwind CSS -->
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F7F5F0; /* 溫潤米白紙張底色 */
+      color: #2C2A29; /* 深炭灰墨水字色 */
+    }
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', Georgia, serif;
+    }
+    /* 選項卡片懸停與點擊微動畫 */
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+    /* 隱藏捲軸但保留滾動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- 頂部固定導覽與進度統計列 -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-semibold tracking-wider uppercase text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full mb-1">
+            Jonathan Culler《文學理論》課業複習
+          </span>
+          <h1 class="font-serif-tc text-lg sm:text-xl font-bold text-stone-900 leading-snug">
+            第二章：文學是什麼？它有關係嗎？
+          </h1>
+        </div>
+
+        <!-- 即時統計數據 -->
+        <div class="flex items-center gap-3 text-sm bg-stone-100/90 px-3.5 py-2 rounded-xl border border-stone-200/70 self-start sm:self-auto">
+          <div class="flex items-center gap-1.5">
+            <span class="text-stone-500">進度</span>
+            <span id="stat-progress" class="font-bold text-stone-800">0 / 20</span>
+          </div>
+          <span class="text-stone-300">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-stone-500">答對</span>
+            <span id="stat-correct" class="font-bold text-emerald-700">0</span>
+          </div>
+          <span class="text-stone-300">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-stone-500">得分</span>
+            <span id="stat-score" class="font-bold text-amber-800">0 分</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full bg-stone-200/80 h-2 rounded-full overflow-hidden mt-3">
+        <div id="progress-bar" class="bg-amber-700 h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    
+    <!-- 模式切換與操作控制列 -->
+    <div class="bg-[#FDFCFA] rounded-2xl p-4 border border-stone-200/90 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- 作答模式與回饋設定 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200/70">
+          <button id="btn-mode-all" onclick="setViewMode('all')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm">
+            全部一覽
+          </button>
+          <button id="btn-mode-single" onclick="setViewMode('single')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900">
+            逐題專注
+          </button>
+        </div>
+
+        <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200/70">
+          <button id="btn-grade-instant" onclick="setGradeMode('instant')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm">
+            即時批改
+          </button>
+          <button id="btn-grade-exam" onclick="setGradeMode('exam')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900">
+            交卷後批改
+          </button>
+        </div>
+      </div>
+
+      <!-- 複習工具按鈕 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-practice-wrong" onclick="startWrongOnlyMode()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>僅練習錯題</span>
+          <span id="wrong-badge" class="bg-rose-200 text-rose-900 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="resetQuiz(true)" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-stone-800 text-stone-50 hover:bg-stone-700 transition-colors flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>重新測驗</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 提示訊息框（取代 alert） -->
+    <div id="toast-box" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between shadow-sm">
+      <span id="toast-message"></span>
+      <button onclick="hideToast()" class="text-amber-700 hover:text-amber-950 font-semibold ml-4">關閉</button>
+    </div>
+
+    <!-- 目前練習狀態橫幅（當進入錯題練習模式時顯示） -->
+    <div id="filter-banner" class="hidden mb-6 p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-900 text-sm flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="font-bold">🎯 錯題精熟模式：</span>
+        <span>目前僅顯示先前答錯的題目，幫助您針對弱點複習。</span>
+      </div>
+      <button onclick="resetQuiz(false)" class="px-3 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 font-medium text-xs">
+        返回全部 20 題
+      </button>
+    </div>
+
+    <!-- 題目渲染容器 -->
+    <div id="quiz-container" class="space-y-6"></div>
+
+    <!-- 逐題模式下的上下題導覽列 -->
+    <div id="single-nav" class="hidden mt-6 flex items-center justify-between bg-[#FDFCFA] p-4 rounded-2xl border border-stone-200 shadow-sm">
+      <button id="btn-prev" onclick="navigateSingle(-1)" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        ← 上一題
+      </button>
+      <span id="single-indicator" class="text-sm font-semibold text-stone-600">第 1 / 20 題</span>
+      <button id="btn-next" onclick="navigateSingle(1)" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-stone-800 text-white hover:bg-stone-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+        下一題 →
+      </button>
+    </div>
+
+    <!-- 交卷按鈕（在交卷後批改模式下顯示） -->
+    <div id="exam-submit-area" class="hidden mt-8 text-center">
+      <button onclick="submitExam()" class="px-8 py-3.5 rounded-2xl text-base font-bold bg-amber-800 text-white hover:bg-amber-700 shadow-md transition-all">
+        提交試卷並檢視批改結果
+      </button>
+    </div>
+
+    <!-- 測驗總結報告卡片（全數作答完畢或交卷後顯示） -->
+    <div id="summary-card" class="hidden mt-8 bg-[#FDFCFA] rounded-2xl p-6 sm:p-8 border-2 border-amber-700/30 shadow-md">
+      <div class="text-center max-w-xl mx-auto">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold tracking-wider mb-2">
+          測驗完成報告
+        </span>
+        <h2 class="font-serif-tc text-2xl font-bold text-stone-900 mb-2">《文學理論》第二章複習成果</h2>
+        <p id="summary-comment" class="text-stone-600 text-sm mb-6">您已完成本次題組練習，以下是您的作答表現分析：</p>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+            <div class="text-xs text-stone-500 mb-1">總得分</div>
+            <div id="summary-score" class="text-2xl sm:text-3xl font-bold text-amber-800">0</div>
+          </div>
+          <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200/80">
+            <div class="text-xs text-emerald-700 mb-1">答對題數</div>
+            <div id="summary-correct" class="text-2xl sm:text-3xl font-bold text-emerald-700">0</div>
+          </div>
+          <div class="bg-rose-50/70 p-4 rounded-2xl border border-rose-200/80">
+            <div class="text-xs text-rose-700 mb-1">待加強錯題</div>
+            <div id="summary-wrong" class="text-2xl sm:text-3xl font-bold text-rose-700">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="summary-wrong-btn" onclick="startWrongOnlyMode()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-700 text-white hover:bg-rose-600 transition-colors shadow-sm">
+            立即練習錯題
+          </button>
+          <button onclick="resetQuiz(true)" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-stone-800 text-white hover:bg-stone-700 transition-colors shadow-sm">
+            重新開始完整測驗
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-stone-500 border-t border-stone-200/60 mt-8">
+    內容依據 Jonathan Culler《文學理論》（<em>Literary Theory: A Very Short Introduction</em>）第二章編製 · 僅供學術閱讀與課業複習使用
+  </footer>
+
+  <script>
+    /**
+     * 完整 20 題題庫資料（依據喬納森·卡勒《文學理論》第二章〈文學是什麼？它有關係嗎？〉）
+     * 每題包含：id、題目(question)、4個選項(options)、正確答案索引(answerIndex)、解析(explanation)
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        question: "根據卡勒在章節開頭的論述，為什麼「文學是什麼」這個問題在當代文學理論中似乎「並沒有太大的關係」？",
+        options: [
+          "理論融合了多學科思想，且在非文學文本中也發現了文學性。",
+          "文學作品與非文學作品在社會影響力與典範作用上完全沒有差異。",
+          "現代文學創作已經完全放棄了傳統的詩歌、小說與戲劇形式。",
+          "所有人文學科都已經對文學的本質達成了唯一且永恆的定義。"
+        ],
+        answerIndex: 0,
+        explanation: "卡勒在開頭指出兩大原因：第一，當代理論融合哲學、歷史、心理分析等多學科，研讀文學（如吳爾夫小說）與非文學（如弗洛伊德病案）的方法相似；第二，理論家已在非文學現象（如歷史敘述、修辭）中發現了「文學性」。"
+      },
+      {
+        id: 2,
+        question: "卡勒如何比較「史學家的歷史解釋」與「科學領域的解釋」？",
+        options: [
+          "史學家比科學家更能精準預測未來事件的必然發生規律。",
+          "史學家無法做出預言性解釋，而是依循故事發展邏輯聯繫因果。",
+          "歷史解釋完全不依賴敘事結構，僅靠客觀數據排列即可成立。",
+          "科學解釋注重情節的緊湊與合情合理，而歷史解釋注重公式推導。"
+        ],
+        answerIndex: 1,
+        explanation: "卡勒指出史學家不會像科學家那樣做出「當 x 和 y 出現時肯定會出現 z」的預言性解釋，而是說明一件事如何導致另一件事（如一戰因何爆發），這與文學中故事發展邏輯（情節合情合理）的原理相同。"
+      },
+      {
+        id: 3,
+        question: "在一八〇〇年之前，歐洲語言中的「literature」一詞主要指的是什麼？",
+        options: [
+          "專指富於個人想像力與抒情色彩的詩歌與小說創作。",
+          "專指在劇場公開演出並具備完整劇本的戲劇作品。",
+          "廣泛的「著作」或「書本知識」。",
+          "僅限於貴族階級在沙龍中朗誦的押韻文學。"
+        ],
+        answerIndex: 2,
+        explanation: "卡勒說明「literature」指稱現代意義的「文學」才不過兩百年；在一八〇〇年之前，該詞在歐洲語言中泛指一切「著作」或「書本知識」（如科學家今日仍說「關於進化論的 literature」）。"
+      },
+      {
+        id: 4,
+        question: "在一八五〇年之前的學校裡，學生如何學習維吉爾的《埃涅阿斯紀》（Aeneid）這類作品？",
+        options: [
+          "深入剖析作者的潛意識心理創傷與時代階級矛盾。",
+          "將其視為純粹虛構的娛樂小說，自由發表主觀讀後感。",
+          "比較其與現代自由體詩歌在結構上的異同。",
+          "背誦範例、研究語法，並辨別其中的修辭手段與論證結構。"
+        ],
+        answerIndex: 3,
+        explanation: "在一八五〇年之前，經典作品並非作為專門的「文學類型」來詮釋深層主題，而是作為運用語言和修辭的範例，要求學生背誦、研究語法並辨別修辭手段與論證過程。"
+      },
+      {
+        id: 5,
+        question: "卡勒用「什麼是雜草？」來類比「什麼是文學？」，主要是想說明什麼道理？",
+        options: [
+          "兩者皆無共同的客觀物理特徵，而是取決於特定群體與文化的判定。",
+          "就像植物學家能找出雜草的基因一樣，理論家終將找出文學的客觀公式。",
+          "文學作品如同花園裡的雜草一樣，對社會秩序具有純粹的破壞性。",
+          "只有經過園丁修剪的植物才算花卉，只有經過學院認可的作品才算文學。"
+        ],
+        answerIndex: 0,
+        explanation: "雜草並沒有共同的植物學特徵，它只是「花園主人不希望長在園裡的植物」；同理，文學也不是靠單一物理或形式特徵界定，而是取決於特定社會與文化如何判定與對待文本。"
+      },
+      {
+        id: 6,
+        question: "卡勒將哲學家奎因（W. O. Quine）著作開頭的句子排成詩行：「關於本體論的問題／令人好奇的正是它的／簡潔。」這個思維實驗證明了什麼？",
+        options: [
+          "哲學著作的本質其實就是隱藏在散文格式中的抒情詩。",
+          "任何一句實用的菜譜指令只要分行排列，都能自動成為偉大詩篇。",
+          "當語言脫離原本的實用語境並以特定格式呈現時，能引發文學式的關注。",
+          "本體論問題的複雜性只能透過押韻與固定音步才能表達清楚。"
+        ],
+        answerIndex: 2,
+        explanation: "將原本屬於哲學論著的句子抽離原有語境並分行排成詩的格式，會讓讀者把注意力轉向文字本身的關係、含義與「如何說」，從而引發與文學相關的理解行為。"
+      },
+      {
+        id: 7,
+        question: "在故事分析與文學閱讀中，「超保護的合作原則」（hyper-protected cooperative principle）指的是什麼？",
+        options: [
+          "作者必須用最淺白直接的語言寫作，避免任何讓讀者困惑的修辭。",
+          "讀者相信作品經過篩選，願意忍受晦澀並努力發掘其中的交流意義。",
+          "評論家與出版社聯手保護暢銷作家，禁止讀者對作品提出任何批評。",
+          "在法庭作證與日常對話中，說話者必須嚴格遵守的資訊傳達規範。"
+        ],
+        answerIndex: 1,
+        explanation: "文學作品經過出版、評論與再版的篩選，讀者相信它「值得一讀」，因此即使遇到晦澀費解或不切題之處，也不會輕易斷定作者不合作，而是努力去發掘其深層意義。"
+      },
+      {
+        id: 8,
+        question: "卡勒指出我們面對「文學是什麼」時存在兩種無法完全相互涵蓋的視角，這兩種視角分別是什麼？",
+        options: [
+          "「作者的生平傳記」與「讀者的心理投射」。",
+          "「古典主義的嚴謹規範」與「浪漫主義的自由想像」。",
+          "「語言本身的特殊屬性」與「特定文化程式及讀者關注的結果」。",
+          "「高雅的精英文化作品」與「通俗的大眾娛樂商品」。"
+        ],
+        answerIndex: 2,
+        explanation: "卡勒指出我們面對兩種重疊卻無法完全綜合的視角：一方面把文學理解為具有某種特殊屬性的語言，另一方面把文學看作特定文化程式與特殊關注的結果，必須在二者間不斷變換位置。"
+      },
+      {
+        id: 9,
+        question: "關於第一點「文學是語言的『突出』」，卡勒引用霍普金斯的詩《一座蘇格蘭小城》說明了什麼？",
+        options: [
+          "透過押韻與罕見字詞組合，將讀者的注意力吸引到語言結構本身。",
+          "透過平實無華的日常口語，讓讀者完全忘記語言媒介的存在。",
+          "證明所有優秀的文學作品都必須描寫蘇格蘭的自然風光。",
+          "說明散文體裁在呈現聲音節奏方面比詩歌更具備天然優勢。"
+        ],
+        answerIndex: 0,
+        explanation: "霍普金斯在詩中使用密集的押韻（如 burn / brown / rollrock / road roaring）以及不常見的複合詞（rollrock），把語言本身置於「突出地位」，迫使讀者關注語言結構與聲音質感。"
+      },
+      {
+        id: 10,
+        question: "在討論第二點「文學是語言的綜合」時，語言學家雅各布森（Roman Jakobson）舉了哪個關鍵例子來說明語言的「詩的功能」？",
+        options: [
+          "莎士比亞悲劇《哈姆雷特》中的經典獨白。",
+          "美國總統競選口號「I like Ike」。",
+          "華茲華斯抒情詩中的「我漫無目的地飄著」。",
+          "福樓拜小說《包法利夫人》的開場白。"
+        ],
+        answerIndex: 1,
+        explanation: "雅各布森沒有舉抒情詩，而是舉艾森豪威爾的總統競選口號「I like Ike」，說明「I」與「Ike」在聲音與結構上都被包含在「like」之中，展現不同語言層次的綜合關係。"
+      },
+      {
+        id: 11,
+        question: "根據卡勒在第二點（第 33 頁）的總結，無論是「語言的突出」還是「語言的綜合」，其理論局限為何？",
+        options: [
+          "這兩種現象只存在於古代拉丁語詩歌中，現代文學已不再使用。",
+          "兩者過度強調社會歷史背景，完全忽略了文本內部的語法結構。",
+          "兩者皆未提出能把文學與其他文字絕對區分開來的檢驗標準。",
+          "這兩種概念僅適用於解釋長篇寫實小說，無法解釋短詩與廣告。"
+        ],
+        answerIndex: 2,
+        explanation: "因為繞口令與政治廣告同樣具備語言突出與綜合的特徵，所以這兩種解釋並未提供連火星人都能用來區分文學與非文學的絕對檢驗標準，而是引導讀者優先關注語言結構。"
+      },
+      {
+        id: 12,
+        question: "在第三點「文學是虛構」中，代詞（如「我」、「你」）與時空副詞（如「現在」、「此時」）在文學作品中具有什麼特殊功能？",
+        options: [
+          "它們必須嚴格對應作者寫作當下的真實日曆時間與戶籍地址。",
+          "它們不再指向現實的作者或寫作時刻，而是定位於作品的虛構世界。",
+          "為了維持文學的客觀性，優秀的文學作品應盡量避免使用這類詞彙。",
+          "它們的功能與菜譜或報紙新聞中的時間地點指示詞完全一致。"
+        ],
+        answerIndex: 1,
+        explanation: "在文學的虛構世界中，指示性詞語（如詩中的「此時」或「我」）不再指向現實生活中的詩人或其寫作時刻，而是指向詩中所建構的虛構情境與虛構陳述人。"
+      },
+      {
+        id: 13,
+        question: "卡勒如何解釋《哈姆雷特》這部作品的「虛構性」與「真實世界」之間的關係？",
+        options: [
+          "因為故事發生在丹麥，所以它應該被當作介紹丹麥歷史地理的教科書來讀。",
+          "虛構性意味著《哈姆雷特》與人類現實經驗及倫理困境毫無任何關聯。",
+          "只有考證出歷史上真實的丹麥王子生平，才能真正理解這部劇作。",
+          "虛構性使作品與真實世界的關係不再單一明確，而成為一個有待解釋的問題。"
+        ],
+        answerIndex: 3,
+        explanation: "非虛構話語（如邀請吃晚飯的便條）有明確的現實語境；而文學的虛構性使《哈姆雷特》與真實世界的關係成為開放且有待解釋的問題（可解讀為文藝復興困境、母子關係或再現問題）。"
+      },
+      {
+        id: 14,
+        question: "在第四點「文學是美學對象」中，卡勒如何闡釋康德（Immanuel Kant）所說的「無目的的目的性」？",
+        options: [
+          "作品各部分協調一致以實現整體藝術效果與內在愉悅，而非外在實用目的。",
+          "文學創作應該完全隨機拼湊文字，不應該有任何結構設計與整體協調。",
+          "美學對象存在的唯一目的，是為了向讀者傳授明確的道德教訓或實用技能。",
+          "藝術作品必須徹底脫離感官形式（色彩、聲音），只保留抽象的哲學概念。"
+        ],
+        answerIndex: 0,
+        explanation: "康德認為美學對象各部分協調一致以實現某個目的，但這個目的就是藝術作品本身及其引發的內在愉悅，而非為了達成某種外在的實用或說教目的。"
+      },
+      {
+        id: 15,
+        question: "在第五點「文學是文本交織的或者叫自我折射的建構」中，「互文性」（intertextuality）的核心含義是什麼？",
+        options: [
+          "一部偉大的文學作品必須完全隔絕前人影響，憑空創造全新的語言。",
+          "作品是由先前其他作品塑造出來的，透過重複、質疑或改造傳統而產生意義。",
+          "互文性專指同一位作者在不同時期撰寫的兩部作品之間的抄襲關係。",
+          "讀者必須同時閱讀兩本不同國家的字典，才能理解作品的字面意思。"
+        ],
+        answerIndex: 1,
+        explanation: "「互文性」指作品並非孤立誕生，而是建立在先前作品創造的可能性之上，透過重複、質疑或改造既有的文學傳統（如莎士比亞十四行詩對傳統愛情比喻的反諷）而產生意義。"
+      },
+      {
+        id: 16,
+        question: "卡勒引用汽車保險桿上的招貼廣告「為了耶穌不要用核武器屠殺鯨魚！」（Nuke a Whale for Jesus!），主要是為了說明什麼？",
+        options: [
+          "汽車保險桿貼紙已經取代傳統詩歌，成為當代最崇高的文學體裁。",
+          "只有具備宗教信仰的讀者才能理解現代廣告中的雙關語技巧。",
+          "互文性與自我折射性在非文學形式中也可見，並非文學獨有的界定特點。",
+          "政治與環保口號必須依附於長篇小說才能發揮社會動員的效果。"
+        ],
+        answerIndex: 2,
+        explanation: "這句招貼建立在「禁止核武器」、「救救鯨魚」、「耶穌拯救萬物」等既有標語之上，證明互文性與自我折射性同樣存在於非文學的日常話語中，並非文學獨有的界定標準。"
+      },
+      {
+        id: 17,
+        question: "在十九世紀的英國及大英帝國殖民地，文學曾經被賦予哪種重要的社會與意識形態功能？",
+        options: [
+          "作為一種替代宗教的說教課程，教化殖民地人民並團結國內不同階級。",
+          "作為推翻大英帝國殖民統治、發動工人武裝起義的唯一政治武器。",
+          "作為純粹的個人消遣工具，與國家認同及社會道德教化完全無關。",
+          "作為取代自然科學與工程教育的唯一高等學術研究領域。"
+        ],
+        answerIndex: 0,
+        explanation: "在十九世紀英國，宗教團結社會的力量減弱，文學被賦予替代宗教的功能：在殖民地作為教化人民敬仰英國使命的說教課程，在國內則用來抵制物欲主義並在不同階級間製造夥伴兄弟感。"
+      },
+      {
+        id: 18,
+        question: "政治歷史學家班尼迪克·安德森（Benedict Anderson）在《想像的社群》中如何看待文學作品（尤其是小說）對現代國家的作用？",
+        options: [
+          "小說強化了地方方言的隔閡，阻礙了現代民族國家的形成。",
+          "透過設定並吸引廣大的讀者群，無聲地創造出民族團結的社團信念。",
+          "只有當小說內容直接描寫戰爭英雄時，才能對政治歷史產生影響。",
+          "小說讓讀者沉溺於個人幻想，削弱了公民對民族共同體的渴望。"
+        ],
+        answerIndex: 1,
+        explanation: "安德森指出，文學作品（尤其是小說）透過設定並吸引一個廣大而有界限的讀者群，無聲地滲入真實當中，創造出「想像的社群」與民族團結信念，這正是現代國家的特徵。"
+      },
+      {
+        id: 19,
+        question: "理論界所說的「自由主體」（liberal subject）如何透過將文學作為美學對象而形成？",
+        options: [
+          "嚴格服從市場經濟利益與既有社會階級規範的制約。",
+          "放棄所有理性思考與道德判斷，完全順從小說角色的衝動行事。",
+          "擺脫實用目的制約，透過自由公正地運用想像力培養理性與道德辨別力。",
+          "只閱讀與自己生活處境完全相同的作品，拒絕理解他人的經驗。"
+        ],
+        answerIndex: 2,
+        explanation: "將文學作為美學對象使人脫離實用目的的制約，誘導獨特的反思與認同，讓人透過自由公正地運用想像功能（結合理解力與判斷力），成為不被社會環境與利益界定的「自由主體」。"
+      },
+      {
+        id: 20,
+        question: "在章節結尾（第 42 至 45 頁），卡勒如何總結文學在社會、意識形態與文化實踐中的本質？",
+        options: [
+          "文學純粹是統治階級用來麻痺工人階級意識的保守意識形態工具。",
+          "文學是徹底脫離社會制度與傳統程式的個人自由意志產物。",
+          "只要掌握了固定的批評方法，就能一勞永逸地解決「文學是什麼」的爭議。",
+          "文學是充滿內在矛盾的機制，既是文化資本與傳統程式，也是顛覆與批判的力量。"
+        ],
+        answerIndex: 3,
+        explanation: "卡勒總結文學是一種自相矛盾、似是而非的機制：它既是維護秩序的文化資本與傳統程式，同時又是揭露自身局限、戲弄正統觀念、推動社會變革（如《湯姆叔叔的小屋》）的顛覆力量。"
+      }
+    ];
+
+    // 應用程式狀態管理
+    let state = {
+      viewMode: 'all',       // 'all' (全部一覽) | 'single' (逐題專注)
+      gradeMode: 'instant',  // 'instant' (即時批改) | 'exam' (交卷後批改)
+      wrongOnly: false,      // 是否處於僅練習錯題模式
+      examSubmitted: false,  // 交卷模式是否已交卷
+      currentIndex: 0,       // 逐題模式下的當前題目索引
+      userAnswers: {},       // 儲存使用者作答 { questionId: selectedOptionIndex }
+      wrongHistory: new Set() // 累積答錯的題目 ID 集合
+    };
+
+    // 取得目前應該顯示的題目清單
+    function getActiveQuestions() {
+      if (state.wrongOnly) {
+        return QUESTION_BANK.filter(q => state.wrongHistory.has(q.id));
+      }
+      return QUESTION_BANK;
+    }
+
+    // 顯示提示訊息
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toast-box').classList.add('hidden');
+    }
+
+    // 切換檢視模式（全部一覽 vs 逐題專注）
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      state.currentIndex = 0;
+      
+      const btnAll = document.getElementById('btn-mode-all');
+      const btnSingle = document.getElementById('btn-mode-single');
+      
+      if (mode === 'all') {
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm';
+        btnSingle.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900';
+      } else {
+        btnSingle.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm';
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900';
+      }
+      render();
+    }
+
+    // 切換批改模式（即時批改 vs 交卷後批改）
+    function setGradeMode(mode) {
+      if (state.gradeMode === mode) return;
+      state.gradeMode = mode;
+      state.examSubmitted = false;
+      state.userAnswers = {};
+      
+      const btnInstant = document.getElementById('btn-grade-instant');
+      const btnExam = document.getElementById('btn-grade-exam');
+      
+      if (mode === 'instant') {
+        btnInstant.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm';
+        btnExam.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900';
+        showToast('已切換為「即時批改」模式，點選選項後將立即顯示對錯與解析。');
+      } else {
+        btnExam.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors bg-white text-stone-900 shadow-sm';
+        btnInstant.className = 'px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-stone-600 hover:text-stone-900';
+        showToast('已切換為「交卷後批改」模式，完成作答後請點擊底部按鈕統一批改。');
+      }
+      render();
+    }
+
+    // 處理使用者選擇答案
+    function selectOption(questionId, optionIndex) {
+      const q = QUESTION_BANK.find(item => item.id === questionId);
+      if (!q) return;
+
+      // 在即時批改模式下，已作答的題目鎖定不可重複更改
+      if (state.gradeMode === 'instant' && state.userAnswers[questionId] !== undefined) {
+        return;
+      }
+      // 在交卷模式下，若已交卷則鎖定
+      if (state.gradeMode === 'exam' && state.examSubmitted) {
+        return;
+      }
+
+      state.userAnswers[questionId] = optionIndex;
+
+      // 即時批改模式下立即記錄錯題狀態
+      if (state.gradeMode === 'instant') {
+        if (optionIndex !== q.answerIndex) {
+          state.wrongHistory.add(questionId);
+        } else {
+          state.wrongHistory.delete(questionId);
+        }
+      }
+
+      render();
+    }
+
+    // 交卷批改（交卷模式專用）
+    function submitExam() {
+      const activeQs = getActiveQuestions();
+      const answeredCount = activeQs.filter(q => state.userAnswers[q.id] !== undefined).length;
+      
+      if (answeredCount < activeQs.length) {
+        showToast(`您還有 ${activeQs.length - answeredCount} 題尚未作答，請完成所有題目後再交卷！`);
+        return;
+      }
+
+      hideToast();
+      state.examSubmitted = true;
+
+      // 結算錯題紀錄
+      activeQs.forEach(q => {
+        if (state.userAnswers[q.id] !== q.answerIndex) {
+          state.wrongHistory.add(q.id);
+        } else {
+          state.wrongHistory.delete(q.id);
+        }
+      });
+
+      render();
+      // 平滑捲動至總結報告卡片
+      setTimeout(() => {
+        document.getElementById('summary-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    // 進入「僅練習錯題」模式
+    function startWrongOnlyMode() {
+      if (state.wrongHistory.size === 0) {
+        showToast('太棒了！目前沒有任何錯題紀錄可供練習。');
+        return;
+      }
+      hideToast();
+      state.wrongOnly = true;
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+      // 清除錯題的舊作答，讓學生重新作答
+      state.wrongHistory.forEach(id => {
+        delete state.userAnswers[id];
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 重新測驗（clearWrongHistory 為 true 時清空錯題紀錄並回到完整 20 題）
+    function resetQuiz(clearWrongHistory = true) {
+      hideToast();
+      state.wrongOnly = false;
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      if (clearWrongHistory) {
+        state.wrongHistory.clear();
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 逐題模式上下題切換
+    function navigateSingle(step) {
+      const activeQs = getActiveQuestions();
+      const nextIdx = state.currentIndex + step;
+      if (nextIdx >= 0 && nextIdx < activeQs.length) {
+        state.currentIndex = nextIdx;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // 更新頂部數據統計與進度條
+    function updateStats() {
+      const activeQs = getActiveQuestions();
+      const total = activeQs.length;
+      let answered = 0;
+      let correct = 0;
+
+      activeQs.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        if (ans !== undefined) {
+          answered++;
+          if (ans === q.answerIndex) {
+            correct++;
+          }
+        }
+      });
+
+      const showScore = state.gradeMode === 'instant' || state.examSubmitted;
+      const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('stat-progress').textContent = `${answered} / ${total}`;
+      document.getElementById('stat-correct').textContent = showScore ? correct : '-';
+      document.getElementById('stat-score').textContent = showScore ? `${score} 分` : '作答中';
+      
+      const percent = total > 0 ? (answered / total) * 100 : 0;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // 更新錯題徽章數量
+      document.getElementById('wrong-badge').textContent = state.wrongHistory.size;
+
+      // 錯題橫幅顯示控制
+      const filterBanner = document.getElementById('filter-banner');
+      if (state.wrongOnly) {
+        filterBanner.classList.remove('hidden');
+      } else {
+        filterBanner.classList.add('hidden');
+      }
+
+      // 交卷按鈕顯示控制
+      const submitArea = document.getElementById('exam-submit-area');
+      if (state.gradeMode === 'exam' && !state.examSubmitted && total > 0) {
+        submitArea.classList.remove('hidden');
+      } else {
+        submitArea.classList.add('hidden');
+      }
+
+      // 總結報告卡片顯示控制
+      const summaryCard = document.getElementById('summary-card');
+      const isFinished = (state.gradeMode === 'instant' && answered === total && total > 0) ||
+                         (state.gradeMode === 'exam' && state.examSubmitted);
+
+      if (isFinished) {
+        summaryCard.classList.remove('hidden');
+        document.getElementById('summary-score').textContent = `${score} 分`;
+        document.getElementById('summary-correct').textContent = `${correct} / ${total}`;
+        document.getElementById('summary-wrong').textContent = `${total - correct} 題`;
+        
+        const wrongBtn = document.getElementById('summary-wrong-btn');
+        if (state.wrongHistory.size > 0) {
+          wrongBtn.classList.remove('hidden');
+        } else {
+          wrongBtn.classList.add('hidden');
+        }
+      } else {
+        summaryCard.classList.add('hidden');
+      }
+    }
+
+    // 渲染單張題目卡片 HTML
+    function createQuestionCardHTML(q, displayIndex, totalCount) {
+      const userAns = state.userAnswers[q.id];
+      const hasAnswered = userAns !== undefined;
+      const showFeedback = (state.gradeMode === 'instant' && hasAnswered) || (state.gradeMode === 'exam' && state.examSubmitted);
+      const isCorrect = userAns === q.answerIndex;
+
+      const labels = ['A', 'B', 'C', 'D'];
+
+      const optionsHTML = q.options.map((optText, idx) => {
+        let btnStyle = 'bg-white border-stone-200 text-stone-800 hover:border-amber-600/60 hover:bg-amber-50/40';
+        let badgeStyle = 'bg-stone-100 text-stone-600 border-stone-200';
+        let statusIcon = '';
+
+        if (showFeedback) {
+          if (idx === q.answerIndex) {
+            // 正確答案樣式
+            btnStyle = 'bg-emerald-50/90 border-emerald-500 text-emerald-950 font-medium ring-1 ring-emerald-500/30';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = `<span class="ml-auto text-emerald-700 font-bold text-xs flex items-center gap-1 shrink-0">✓ 正確答案</span>`;
+          } else if (idx === userAns && !isCorrect) {
+            // 選錯的選項樣式
+            btnStyle = 'bg-rose-50/90 border-rose-400 text-rose-950 ring-1 ring-rose-400/30';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusIcon = `<span class="ml-auto text-rose-700 font-bold text-xs flex items-center gap-1 shrink-0">✕ 您的選擇</span>`;
+          } else {
+            // 其他未選選項淡化
+            btnStyle = 'bg-stone-50/60 border-stone-200/70 text-stone-400';
+            badgeStyle = 'bg-stone-100 text-stone-400 border-stone-200/70';
+          }
+        } else if (hasAnswered && idx === userAns) {
+          // 交卷模式尚未交卷前的已選狀態
+          btnStyle = 'bg-amber-50 border-amber-700 text-stone-900 font-medium ring-1 ring-amber-700/30';
+          badgeStyle = 'bg-amber-800 text-white border-amber-800';
+        }
+
+        const isDisabled = (state.gradeMode === 'instant' && hasAnswered) || (state.gradeMode === 'exam' && state.examSubmitted);
+
+        return `
+          <button
+            type="button"
+            ${isDisabled ? 'disabled' : ''}
+            onclick="selectOption(${q.id}, ${idx})"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border ${btnStyle} flex items-start sm:items-center gap-3.5 disabled:cursor-default"
+          >
+            <span class="w-7 h-7 rounded-lg border ${badgeStyle} flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 sm:mt-0">
+              ${labels[idx]}
+            </span>
+            <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      // 解答與解析區塊
+      let feedbackHTML = '';
+      if (showFeedback) {
+        const bannerBg = isCorrect ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200';
+        const titleColor = isCorrect ? 'text-emerald-800' : 'text-rose-800';
+        const statusTitle = isCorrect ? '回答正確！' : `回答錯誤（正確答案為 ${labels[q.answerIndex]}）`;
+
+        feedbackHTML = `
+          <div class="mt-4 p-4 rounded-xl border ${bannerBg} text-sm leading-relaxed">
+            <div class="font-bold ${titleColor} mb-1">${statusTitle}</div>
+            <p class="text-stone-700"><span class="font-semibold text-stone-900">概念解析：</span>${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="bg-[#FDFCFA] rounded-2xl p-5 sm:p-7 border border-stone-200/90 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/70 px-2.5 py-1 rounded-lg">
+              第 ${q.id} 題
+            </span>
+            <span class="text-xs text-stone-400">題號 ${displayIndex + 1} / ${totalCount}</span>
+          </div>
+          <h2 class="font-serif-tc text-base sm:text-lg font-bold text-stone-900 leading-relaxed mb-4">
+            ${q.question}
+          </h2>
+          <div class="space-y-2.5">
+            ${optionsHTML}
+          </div>
+          ${feedbackHTML}
+        </article>
+      `;
+    }
+
+    // 主渲染函式
+    function render() {
+      const container = document.getElementById('quiz-container');
+      const singleNav = document.getElementById('single-nav');
+      const activeQs = getActiveQuestions();
+
+      updateStats();
+
+      if (activeQs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#FDFCFA] rounded-2xl p-8 text-center border border-stone-200">
+            <p class="text-stone-600 mb-4">目前沒有可顯示的題目。</p>
+            <button onclick="resetQuiz(false)" class="px-4 py-2 rounded-xl bg-stone-800 text-white text-sm font-medium">
+              返回完整題庫
+            </button>
+          </div>
+        `;
+        singleNav.classList.add('hidden');
+        return;
+      }
+
+      if (state.viewMode === 'all') {
+        singleNav.classList.add('hidden');
+        container.innerHTML = activeQs
+          .map((q, idx) => createQuestionCardHTML(q, idx, activeQs.length))
+          .join('');
+      } else {
+        // 逐題專注模式
+        if (state.currentIndex >= activeQs.length) {
+          state.currentIndex = activeQs.length - 1;
+        }
+        const currentQ = activeQs[state.currentIndex];
+        container.innerHTML = createQuestionCardHTML(currentQ, state.currentIndex, activeQs.length);
+
+        singleNav.classList.remove('hidden');
+        document.getElementById('single-indicator').textContent = `第 ${state.currentIndex + 1} / ${activeQs.length} 題`;
+        document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+        document.getElementById('btn-next').disabled = state.currentIndex === activeQs.length - 1;
+      }
+    }
+
+    // 初始化頁面
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
